@@ -3,6 +3,8 @@ import json
 import sys
 import os
 
+# version 2
+
 def run_git_command(command, cwd):
     """Executes a git command and returns the output."""
     try: 
