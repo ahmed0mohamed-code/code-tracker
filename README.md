@@ -1,4 +1,4 @@
-🕒 ## Git Code Tracker: Interactive Time-Lapse
+🕒 ##Git Code Tracker: Interactive Time-Lapse
 Git Code Tracker is a Python-based utility that transforms your file's Git history into an interactive, playable web experience. It allows you to visualize how your code evolved over time using a slider, syntax highlighting, and commit-by-commit playback.
 
 🚀## Features
