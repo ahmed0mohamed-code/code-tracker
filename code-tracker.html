@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        body{
+            background-color: #1e1e1e; 
+            color: #fff; 
+            margin: 0;
+            padding: 20px; 
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #444;
+        }
+        .commit-message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 0 5px 0;
+            color: #4CAF50;
+        }
+        .commit-meta {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        button{
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+        input[type=range]{
+            width: 300px;
+            cursor: pointer;
+        }
+        .code-container{
+            flex-grow: 1;
+            overflow: auto;
+            margin-top: 20px;
+            background: #282c34;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        pre{
+            margin: 0;
+        }
+        code {font-size: 14px;}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="commit-info">
+            <h1 class="commit-message" id="ui-message">Loading...</h1>
+            <p class="commit-meta">
+                Author: <span id="ui-author">-</span> |
+                Date: <span id="ui-date">-</span> |
+                Hash: <span id="ui-hash">-</span>
+            </p>
+        </div>
+        <div class="controls">
+            <button id="btn-prev">Prev</button>
+            <button id="btn-play">Play</button>
+            <button id="btn-next">Next</button>
+            <input type="range" id="timeline" min="0" step="1">
+            <span id="step-counter">0/0</span>
+        </div>
+    </div>
+    <div class="code-container">
+        <pre><code id="code-block" class="language-javascript"></code></pre>
+    </div>
+    <script>
+        const commitData = [] || /* INJECT_JSON_HERE */;
+
+
+        let currentIndex = 0;
+        let isPlaying = false;
+        let playInterval;
+
+        const elements = {
+            message: document.getElementById('ui-message'),
+            author: document.getElementById('ui-author'),
+            date: document.getElementById('ui-date'),
+            hash: document.getElementById('ui-hash'),
+            code: document.getElementById('code-block'),
+            timeline: document.getElementById('timeline'),
+            counter: document.getElementById('step-counter'),
+            btnPlay: document.getElementById('btn-play')
+        };
+
+        function init() {
+            if (!commitData || commitData.length === 0) {
+                elements.message.innerText = "No commit data found";
+                return;
+            }
+            elements.timeline.max = commitData.length-1;
+            renderCommit(0);
+
+            document.getElementById('timeline').addEventListener('input', (e) => {
+                renderCommit(parseInt(e.target.value));
+                pause();
+            });
+            document.getElementById('btn-prev').addEventListener('click', () => {prev(); pause(); });
+            document.getElementById('btn-next').addEventListener('click', () => {next(); pause(); });
+            elements.btnPlay.addEventListener('click', togglePlay);
+        }
+
+        function renderCommit(index) {
+            currentIndex = index;
+            const commit = commitData[index];
+
+            elements.message.innerText = commit.message;
+            elements.author.innerText = commit.author;
+            elements.date.innerText = commit.date;
+            elements.hash.innerText = commit.hash.substring(0,7);
+
+            elements.code.textContent = commit.content;
+
+            elements.code.removeAttribute('data-highlighted');
+            hljs.highlightElement(elements.code);
+
+            elements.timeline.value = index;
+            elements.counter.innerText = `${index + 1} / ${commitData.length}`;
+        }
+
+        function next() {
+            if (currentIndex < commitData.length -1) renderCommit(currentIndex + 1);
+            else pause();
+        }
+
+        function prev() {
+            if (currentIndex > 0) renderCommit(currentIndex - 1);
+        }
+
+        function togglePlay() {
+            if (isPlaying) pause();
+            else play();
+        }
+
+        function play() { 
+            if (currentIndex === commitData.length - 1) renderCommit(0);
+            isPlaying = true;
+            elements.btnPlay.innerText = "pause";
+            playInterval = setInterval(next, 1000);
+        }
+
+        function pause() {
+            isPlaying = false;
+            elements.btnPlay.innerText = "play";
+            clearInterval(playInterval);
+        }
+
+        init();
+
+    </script>
+</body>
+</html>
